@@ -37,6 +37,11 @@ TEMPLATE_TOKENS = 200
 MAX_REQUEST_SECONDS = 300
 
 
+def make_adapters(config: Config, client: httpx.AsyncClient) -> dict[str, Adapter]:
+    kinds = {"openai": OpenAIAdapter, "anthropic": AnthropicAdapter}
+    return {name: kinds[p.kind](p, client) for name, p in config.providers.items()}
+
+
 class Gateway:
     """Everything one request needs. Holds no request data itself."""
 
@@ -53,11 +58,7 @@ class Gateway:
         self.telemetry = telemetry
         self._teams = {digest: config.teams[team] for digest, team in keys.items()}
         self.limiter = Limiter(redis, MAX_REQUEST_SECONDS + 60)
-        adapters: dict[str, Adapter] = {
-            name: (AnthropicAdapter if p.kind == "anthropic" else OpenAIAdapter)(p, client)
-            for name, p in config.providers.items()
-        }
-        self.router = Router(config, adapters)
+        self.router = Router(config, make_adapters(config, client))
         self.telemetry.watch(self.router.breakers)
         self._background: set[asyncio.Task[None]] = set()
         self.later(asyncio.to_thread(telemetry.start_at_zero, config))

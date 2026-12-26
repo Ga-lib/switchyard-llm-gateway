@@ -167,7 +167,7 @@ def _as_provider_error(error: Exception) -> ProviderError:
     if isinstance(error, TimeoutError):
         return ProviderError("timeout", "The provider took too long.")
     # The adapter met a reply it does not understand. Another provider may do better.
-    log.warning("unexpected reply from a provider: %r", error)
+    log.warning("unexpected reply from a provider: %s", type(error).__name__)
     return ProviderError("bad_response", "The provider sent an unexpected reply.")
 
 

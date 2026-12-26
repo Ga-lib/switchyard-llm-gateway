@@ -46,7 +46,7 @@ select = ["E", "F", "I", "B", "UP", "ASYNC", "S", "SIM"]
 
 [tool.mypy]
 strict = true
-files = ["src", "bench"]
+files = ["src", "bench", "scripts"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
