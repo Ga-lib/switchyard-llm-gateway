@@ -1,8 +1,10 @@
 """Metrics and traces through OpenTelemetry. Prompts and answers are never recorded."""
 
+import logging
 import os
 from collections.abc import Iterable
 from typing import Any
+from urllib.parse import urlsplit
 from uuid import uuid4
 
 from opentelemetry.exporter.otlp.proto.http.metric_exporter import OTLPMetricExporter
@@ -16,6 +18,8 @@ from opentelemetry.sdk.trace.export import BatchSpanProcessor
 
 from .breaker import Breaker
 from .config import Config
+
+log = logging.getLogger(__name__)
 
 _SECONDS = [0.05, 0.1, 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 5, 7.5, 10, 15, 20, 30, 45]
 _COMMON_OUTCOMES = [
@@ -105,7 +109,10 @@ class Telemetry:
 
 def from_environment() -> Telemetry:
     """Export with the standard OTEL_EXPORTER_OTLP_* variables, or not at all."""
-    if not os.environ.get("OTEL_EXPORTER_OTLP_ENDPOINT"):
+    endpoint = os.environ.get("OTEL_EXPORTER_OTLP_ENDPOINT")
+    if not endpoint:
+        log.info("telemetry: off, OTEL_EXPORTER_OTLP_ENDPOINT is not set")
         return Telemetry()
+    log.info("telemetry: sending to %s", urlsplit(endpoint).hostname)
     reader: Any = PeriodicExportingMetricReader(OTLPMetricExporter())
     return Telemetry([reader], [BatchSpanProcessor(OTLPSpanExporter())])
