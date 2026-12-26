@@ -87,7 +87,7 @@ function drawTracks() {
 }
 
 async function run(provider, reverse = false) {
-  if (calm.matches) return;
+  if (calm.matches || document.hidden) return;
   const length = provider.train.getTotalLength();
   const train = Math.min(44, length / 3);
   provider.train.style.strokeDasharray = `${train} ${length * 2}`;
@@ -96,7 +96,12 @@ async function run(provider, reverse = false) {
     { strokeDashoffset: train - length, opacity: 1 },
   ];
   if (reverse) frames.reverse();
-  await provider.train.animate(frames, { duration: reverse ? 320 : 520, easing: "ease-in-out" }).finished;
+  const trip = provider.train.animate(frames, { duration: reverse ? 320 : 520, easing: "ease-in-out" });
+  // Browsers pause animations in hidden tabs, and the answer waits for the train.
+  const hurry = () => { if (document.hidden) trip.finish(); };
+  document.addEventListener("visibilitychange", hurry);
+  await trip.finished;
+  document.removeEventListener("visibilitychange", hurry);
 }
 
 /* Replay what the gateway really did, in order. */
