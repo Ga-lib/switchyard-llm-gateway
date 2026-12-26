@@ -12,7 +12,7 @@ import httpx
 
 def ask(client: httpx.Client, broken: str = "") -> str:
     headers = {"X-Switchyard-Break": broken} if broken else {}
-    question = {"question": "Why do trains have two rails?"}
+    question = {"question": "What does a red railway signal mean?"}
     started = time.perf_counter()
     first = 0.0
     text = ""
