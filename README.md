@@ -4,6 +4,8 @@
 
 One URL for every LLM call. If a provider fails, Switchyard asks the next one, and it keeps each team inside its rate limit and monthly budget.
 
+**[Try the live demo](https://switchyard-gq71.onrender.com)**: break an AI provider and see who answers. It runs on a free plan, so the first visit can take about a minute.
+
 Any app that uses the OpenAI library can switch to it by changing the base URL and the key:
 
 ```python
@@ -125,7 +127,7 @@ The tests start the real gateway and fake providers on local ports. They cover e
 | `config` | Models, prices, teams and limits |
 | `tests` | 69 tests |
 | `bench` | Fake provider and benchmark |
-| `scripts` | Check of the real providers |
+| `scripts` | Checks of the real providers and the live site |
 | `observability` | Grafana dashboard |
 | `docs` | Design notes |
 
