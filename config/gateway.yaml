@@ -1,0 +1,74 @@
+# Providers switch on when every environment variable they name is set.
+# Prices are USD per 1M tokens at each provider's public list price (checked 2026-12-26).
+# Free-tier calls cost nothing, but budgets count them at these prices.
+
+providers:
+  groq:
+    base_url: https://api.groq.com/openai/v1
+    api_key: ${GROQ_API_KEY}
+  gemini:
+    base_url: https://generativelanguage.googleapis.com/v1beta/openai
+    api_key: ${GEMINI_API_KEY}
+  cloudflare:
+    base_url: https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai/v1
+    api_key: ${CLOUDFLARE_API_TOKEN}
+  openrouter:
+    base_url: https://openrouter.ai/api/v1
+    api_key: ${OPENROUTER_API_KEY}
+
+  # Paid. Off until a key is set.
+  openai:
+    base_url: https://api.openai.com/v1
+    api_key: ${OPENAI_API_KEY}
+    max_tokens_field: max_completion_tokens
+    drop_params: [temperature, top_p]  # reasoning models refuse them
+  anthropic:
+    kind: anthropic
+    base_url: https://api.anthropic.com/v1
+    api_key: ${ANTHROPIC_API_KEY}
+  ollama:
+    base_url: https://ollama.com/v1
+    api_key: ${OLLAMA_API_KEY}
+
+# A model is a name your apps use. Its routes are tried from top to bottom.
+models:
+  smart:
+    - {provider: groq, model: openai/gpt-oss-120b, input: 0.33, output: 0.71}
+    - {provider: gemini, model: gemini-3.5-flash-lite, input: 0.30, output: 2.50}
+    - {provider: cloudflare, model: "@cf/openai/gpt-oss-120b", input: 0.35, output: 0.75}
+    # Picks any free model, so it has no list price. Counted like the first route.
+    - {provider: openrouter, model: openrouter/free, input: 0.33, output: 0.71}
+    - {provider: openai, model: gpt-6-luna, input: 0.10, output: 0.50}
+    - {provider: anthropic, model: claude-haiku-5-5, input: 0.10, output: 0.50}
+    - {provider: ollama, model: "gemma4:31b", input: 0.14, output: 0.40}
+  fast:
+    - {provider: groq, model: openai/gpt-oss-20b, input: 0.17, output: 0.36}
+    - {provider: gemini, model: gemini-3.1-flash-lite, input: 0.25, output: 1.50}
+    - {provider: openrouter, model: openrouter/free, input: 0.33, output: 0.71}
+
+# Keys are not stored here. SWITCHYARD_KEYS holds their SHA-256 hashes.
+teams:
+  demo:
+    requests_per_minute: 6
+    burst: 3
+    monthly_budget_usd: 0.50
+    max_output_tokens: 400
+    allow_break: true
+  product:
+    requests_per_minute: 30
+    burst: 10
+    monthly_budget_usd: 5
+  research:
+    requests_per_minute: 10
+    burst: 5
+    monthly_budget_usd: 2
+    models: [smart]
+
+timeouts:
+  attempt: 20   # seconds for one provider to answer, or to send its first word
+  idle: 20      # seconds of silence allowed inside a stream
+  total: 45     # seconds for all attempts together
+
+breaker:
+  failures: 3   # failures in a row before a route is skipped
+  cooldown: 30  # seconds until it gets one test request; doubles up to 5 minutes

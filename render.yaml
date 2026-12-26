@@ -1,0 +1,19 @@
+# Render reads this file: Dashboard > New > Blueprint.
+services:
+  - type: web
+    name: switchyard
+    runtime: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /healthz
+    autoDeployTrigger: checksPass
+    envVars:
+      - {key: REDIS_URL, sync: false}
+      - {key: SWITCHYARD_KEYS, sync: false}
+      - {key: GROQ_API_KEY, sync: false}
+      - {key: GEMINI_API_KEY, sync: false}
+      - {key: CLOUDFLARE_ACCOUNT_ID, sync: false}
+      - {key: CLOUDFLARE_API_TOKEN, sync: false}
+      - {key: OPENROUTER_API_KEY, sync: false}
+      - {key: OTEL_EXPORTER_OTLP_ENDPOINT, sync: false}
+      - {key: OTEL_EXPORTER_OTLP_HEADERS, sync: false}
