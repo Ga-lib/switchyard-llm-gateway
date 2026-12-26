@@ -67,7 +67,7 @@ The reasons behind these choices are in the [design notes](docs/design.md).
 | Groq, Gemini, Cloudflare Workers AI, OpenRouter | Free tier | On when a key is set |
 | OpenAI, Anthropic, Ollama Cloud | Paid | Off until a key is set |
 
-All adapters are tested against a fake server that speaks the same format. The [provider check](.github/workflows/providers.yml) calls the real free ones, but has not run yet. The three paid ones have not been called for real either.
+All adapters are tested against a fake server that speaks the same format. The [provider check](.github/workflows/providers.yml) calls the real free ones, and all six of their routes [passed on 26 December 2026](https://github.com/Ga-lib/switchyard-llm-gateway/actions/runs/51921071573), with and without streaming. The three paid ones have not been called for real.
 
 Models, prices, teams and limits are in [`config/gateway.yaml`](config/gateway.yaml). `smart` and `fast` are names defined there, each with its own list of providers.
 
