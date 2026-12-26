@@ -153,7 +153,7 @@
             "type": "prometheus",
             "uid": "${metrics}"
           },
-          "expr": "histogram_quantile(0.95, sum by (le) (increase(switchyard_request_duration_seconds_bucket{outcome=\"ok\"}[$__range])))",
+          "expr": "histogram_quantile(0.95, sum by (le) (max_over_time(switchyard_request_duration_seconds_bucket{outcome=\"ok\"}[$__range]) - (max_over_time(switchyard_request_duration_seconds_bucket{outcome=\"ok\"}[5m] offset $__range) or 0 * max_over_time(switchyard_request_duration_seconds_bucket{outcome=\"ok\"}[$__range]))))",
           "legendFormat": "",
           "instant": true,
           "range": false
@@ -401,7 +401,7 @@
       "id": 6,
       "type": "timeseries",
       "title": "Failed attempts",
-      "description": "Failures per second, by provider. Skipped routes are left out.",
+      "description": "Real failures per second, by provider. Skipped routes and the demo's Break button are left out.",
       "datasource": {
         "type": "prometheus",
         "uid": "${metrics}"
@@ -649,7 +649,7 @@
             "type": "prometheus",
             "uid": "${metrics}"
           },
-          "expr": "histogram_quantile(0.5, sum by (le) (rate(switchyard_request_duration_seconds_bucket{outcome=\"ok\"}[$__rate_interval])))",
+          "expr": "histogram_quantile(0.5, sum by (le) (max_over_time(switchyard_request_duration_seconds_bucket{outcome=\"ok\"}[$__rate_interval]) - (max_over_time(switchyard_request_duration_seconds_bucket{outcome=\"ok\"}[5m] offset $__rate_interval) or 0 * max_over_time(switchyard_request_duration_seconds_bucket{outcome=\"ok\"}[$__rate_interval]))))",
           "legendFormat": "Median",
           "instant": false,
           "range": true
@@ -660,7 +660,7 @@
             "type": "prometheus",
             "uid": "${metrics}"
           },
-          "expr": "histogram_quantile(0.95, sum by (le) (rate(switchyard_request_duration_seconds_bucket{outcome=\"ok\"}[$__rate_interval])))",
+          "expr": "histogram_quantile(0.95, sum by (le) (max_over_time(switchyard_request_duration_seconds_bucket{outcome=\"ok\"}[$__rate_interval]) - (max_over_time(switchyard_request_duration_seconds_bucket{outcome=\"ok\"}[5m] offset $__rate_interval) or 0 * max_over_time(switchyard_request_duration_seconds_bucket{outcome=\"ok\"}[$__rate_interval]))))",
           "legendFormat": "95th percentile",
           "instant": false,
           "range": true

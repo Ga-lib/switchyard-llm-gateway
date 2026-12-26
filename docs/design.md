@@ -45,4 +45,6 @@ Circuit breakers live in the gateway process. That saves several Redis commands 
 ## Privacy
 
 Prompts and answers are never written to logs, metrics or traces. A test checks the metrics and traces. Error messages from a provider are only passed on for a 400 or 422, and only to the caller.
+
+Counters report zero at startup, so the first events after a restart are visible. A histogram cannot do that, so the response time panels compare each process with itself at the start of the window. That works because every process has its own `instance` label.
 Team keys are 256 random bits, and the gateway only knows their SHA-256 hashes.
