@@ -101,9 +101,9 @@ To see a fallback without waiting for an outage, a team with `allow_break` can s
 
 You need a Redis database (Upstash has a free one) and at least one provider key.
 
-1. Make a team key with `python -m switchyard.keys demo`. It prints the key and the hash that goes into `SWITCHYARD_KEYS`.
-2. On Render, choose New > Blueprint and pick this repository. [`render.yaml`](render.yaml) lists the settings it asks for.
-3. For dashboards, set the two `OTEL_` variables from Grafana Cloud and import [`observability/dashboard.json`](observability/dashboard.json).
+1. On Render, choose New > Blueprint and pick this repository. It asks for the values listed in [`render.yaml`](render.yaml). The demo page works after this step.
+2. To let your own apps in, run `python -m switchyard.keys product`. It prints a key for the app and a hash. Add the hash on Render as `SWITCHYARD_KEYS`.
+3. For dashboards, add the two `OTEL_` variables from Grafana Cloud and import [`observability/dashboard.json`](observability/dashboard.json).
 
 ## Run the tests
 

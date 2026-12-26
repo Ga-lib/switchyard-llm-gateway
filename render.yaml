@@ -7,13 +7,12 @@ services:
     region: singapore
     healthCheckPath: /healthz
     autoDeployTrigger: checksPass
+    # Optional, add them under Environment later: SWITCHYARD_KEYS for team keys, and
+    # OTEL_EXPORTER_OTLP_ENDPOINT with OTEL_EXPORTER_OTLP_HEADERS for Grafana.
     envVars:
       - {key: REDIS_URL, sync: false}
-      - {key: SWITCHYARD_KEYS, sync: false}
       - {key: GROQ_API_KEY, sync: false}
       - {key: GEMINI_API_KEY, sync: false}
       - {key: CLOUDFLARE_ACCOUNT_ID, sync: false}
       - {key: CLOUDFLARE_API_TOKEN, sync: false}
       - {key: OPENROUTER_API_KEY, sync: false}
-      - {key: OTEL_EXPORTER_OTLP_ENDPOINT, sync: false}
-      - {key: OTEL_EXPORTER_OTLP_HEADERS, sync: false}
