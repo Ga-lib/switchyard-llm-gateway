@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Switchyard: an LLM gateway you can break</title>
+<meta name="description" content="Break an AI provider and watch your question move to the next one. A live demo of Switchyard, an open source LLM gateway.">
+<meta property="og:title" content="Switchyard: an LLM gateway you can break">
+<meta property="og:description" content="Break an AI provider and watch your question move to the next one.">
+<meta name="theme-color" content="#c3d0c3">
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/static/barlow-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/static/style.css">
+<script src="/static/app.js" type="module"></script>
+</head>
+<body>
+<header>
+  <p class="name">Switchyard</p>
+  <a href="https://github.com/Ga-lib/switchyard-llm-gateway">Code on GitHub</a>
+</header>
+
+<main>
+  <h1>Break an AI provider. Your question still gets an answer.</h1>
+  <p class="lead">Apps send every question to one place. If the first provider fails, Switchyard moves the question to the next track. Try it: break Groq, then send.</p>
+
+  <section class="panel" aria-label="Providers">
+    <svg id="tracks" aria-hidden="true"></svg>
+    <ol id="providers"><li class="loading">Reading the signals…</li></ol>
+  </section>
+
+  <form id="form">
+    <label for="question">Your question</label>
+    <div class="ask">
+      <input id="question" maxlength="300" required autocomplete="off" value="Why do trains have two rails?">
+      <button id="send">Send question</button>
+    </div>
+    <p class="note">These are real AI models on free plans. Google may use questions sent to Gemini to improve its products, so leave out anything private. Switchyard does not store questions.</p>
+  </form>
+
+  <section class="result" id="result" hidden>
+    <div>
+      <h2>Answer</h2>
+      <p id="answer" aria-live="polite"></p>
+    </div>
+    <div>
+      <h2>Route taken</h2>
+      <ol id="log"></ol>
+      <p id="total"></p>
+    </div>
+  </section>
+
+  <section class="about">
+    <div>
+      <h2>Put it in front of your app</h2>
+      <p>Any app that uses the OpenAI library can switch over by changing two values. Each team gets its own key, rate limit and monthly budget.</p>
+    </div>
+    <pre tabindex="0" aria-label="Python example"><code>client = OpenAI(
+    base_url="<span id="origin">https://your-gateway</span>/v1",
+    api_key="sy_...",
+)</code></pre>
+    <p class="proof">In a <a href="https://github.com/Ga-lib/switchyard-llm-gateway#results">test with a simulated outage</a>, direct calls succeeded 0% of the time. Calls through Switchyard succeeded 100% of the time.</p>
+  </section>
+</main>
+</body>
+</html>

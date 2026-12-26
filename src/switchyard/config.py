@@ -68,6 +68,7 @@ class Config(_Strict):
     providers: dict[str, ProviderConfig]
     models: dict[str, list[Route]]
     teams: dict[str, Team]
+    demo_team: str | None = None  # serves a public demo page that spends this team's budget
     timeouts: Timeouts = Timeouts()
     breaker: BreakerConfig = BreakerConfig()
 
@@ -82,6 +83,10 @@ class Config(_Strict):
             for model in team.models or []:
                 if model not in self.models:
                     raise ValueError(f"team {name!r} allows unknown model {model!r}")
+        if self.demo_team is not None and (
+            self.demo_team not in self.teams or "smart" not in self.models
+        ):
+            raise ValueError("demo_team needs an existing team and a model named 'smart'")
         return self
 
 

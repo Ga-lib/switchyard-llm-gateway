@@ -60,6 +60,19 @@ class ChatRequest(BaseModel):
         return request
 
 
+class DemoQuestion(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    question: str = Field(min_length=1, max_length=300)
+
+    def as_chat(self) -> ChatRequest:
+        system = "Answer in one or two short sentences of plain text."
+        messages = [
+            _Message(role="system", content=system),
+            _Message(role="user", content=self.question),
+        ]
+        return ChatRequest(model="smart", messages=messages, stream=True)
+
+
 def input_bytes(request: Json) -> int:
     content = {k: request[k] for k in ("messages", "tools", "response_format") if k in request}
     return len(json.dumps(content, ensure_ascii=False).encode())

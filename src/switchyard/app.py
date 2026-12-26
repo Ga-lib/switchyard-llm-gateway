@@ -7,15 +7,17 @@ import os
 import time
 from collections.abc import AsyncGenerator, AsyncIterator, Mapping
 from contextlib import asynccontextmanager
+from pathlib import Path
 from typing import Any
 
 import httpx
 from fastapi import FastAPI, Request, Response
-from fastapi.responses import JSONResponse, StreamingResponse
+from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
+from fastapi.staticfiles import StaticFiles
 from opentelemetry import trace
 from opentelemetry.trace import Span, Status, StatusCode
 from opentelemetry.trace.propagation.tracecontext import TraceContextTextMapPropagator
-from pydantic import ValidationError
+from pydantic import BaseModel, ValidationError
 from redis.asyncio import Redis
 from redis.exceptions import RedisError
 
@@ -25,11 +27,12 @@ from .keys import hash_key, parse_keys
 from .limits import Limiter, Reservation
 from .providers import Adapter, AnthropicAdapter, Json, OpenAIAdapter
 from .router import Answer, Attempt, Router
-from .schema import ChatRequest, input_bytes
+from .schema import ChatRequest, DemoQuestion, input_bytes
 from .telemetry import Telemetry, from_environment
 
 log = logging.getLogger(__name__)
 
+DEMO = Path(__file__).with_name("demo")
 MAX_BODY = 256 * 1024
 # Providers add their own chat template around the messages.
 TEMPLATE_TOKENS = 200
@@ -312,7 +315,7 @@ def create_app(
     async def chat_completions(request: Request) -> Response:
         gateway: Gateway = request.app.state.gateway
         team = gateway.team(request)
-        return await gateway.chat(team, await _read(request), request)
+        return await gateway.chat(team, await _read(request, ChatRequest), request)
 
     @app.get("/v1/models")
     async def models(request: Request) -> Json:
@@ -360,17 +363,35 @@ def create_app(
         await request.app.state.gateway.redis.ping()
         return {"status": "ready"}
 
+    if config.demo_team:
+        demo_team = config.teams[config.demo_team]
+        app.mount("/static", StaticFiles(directory=DEMO))
+
+        @app.get("/", include_in_schema=False)
+        async def demo() -> FileResponse:
+            return FileResponse(
+                DEMO / "index.html",
+                headers={"Content-Security-Policy": "default-src 'self'; frame-ancestors 'none'"},
+            )
+
+        @app.post("/demo/chat", include_in_schema=False)
+        async def demo_chat(request: Request) -> Response:
+            """Needs no key. The demo team's rate limit and budget keep it from costing much."""
+            gateway: Gateway = request.app.state.gateway
+            question = await _read(request, DemoQuestion)
+            return await gateway.chat(demo_team, question.as_chat(), request)
+
     return app
 
 
-async def _read(request: Request) -> ChatRequest:
+async def _read[T: BaseModel](request: Request, kind: type[T]) -> T:
     body = bytearray()
     async for part in request.stream():
         body += part
         if len(body) > MAX_BODY:
             raise GatewayError(413, "too_large", f"The limit is {MAX_BODY // 1024} KB.")
     try:
-        return ChatRequest.model_validate_json(bytes(body))
+        return kind.model_validate_json(bytes(body))
     except ValidationError as error:
         first = error.errors(include_url=False, include_input=False)[0]
         where = ".".join(str(part) for part in first["loc"])

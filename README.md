@@ -16,6 +16,14 @@ reply = client.chat.completions.create(
 )
 ```
 
+## Demo page
+
+The gateway serves a page at `/` where anyone can break a provider and watch the question move to the next one. The server adds the demo team's identity, so no key reaches the browser, and that team's rate limit and budget keep the cost down.
+
+![The demo page after breaking Groq and Gemini, with Cloudflare answering](docs/demo.png)
+
+*Taken with fake providers.*
+
 ## Results
 
 Success rate when the first provider has a problem, measured on a [GitHub Actions machine](https://github.com/Ga-lib/switchyard-llm-gateway/actions/runs/51915035707):
@@ -113,9 +121,9 @@ The tests start the real gateway and fake providers on local ports. They cover e
 
 | Folder | Contents |
 | --- | --- |
-| `src/switchyard` | The gateway |
+| `src/switchyard` | The gateway, with the demo page in `demo` |
 | `config` | Models, prices, teams and limits |
-| `tests` | 66 tests |
+| `tests` | 69 tests |
 | `bench` | Fake provider and benchmark |
 | `scripts` | Check of the real providers |
 | `observability` | Grafana dashboard |

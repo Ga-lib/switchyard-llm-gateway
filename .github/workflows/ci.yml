@@ -41,3 +41,5 @@ jobs:
           docker run -d --name switchyard --network host -e REDIS_URL=redis://127.0.0.1:6379 switchyard
           curl --retry 20 --retry-delay 1 --retry-all-errors -fsS http://127.0.0.1:8000/readyz \
             || { docker logs switchyard; exit 1; }
+          curl -fsS http://127.0.0.1:8000/ | grep -q "Break an AI provider"
+          curl -fsS -o /dev/null http://127.0.0.1:8000/static/app.js

@@ -52,7 +52,7 @@ teams:
     requests_per_minute: 6
     burst: 3
     monthly_budget_usd: 0.50
-    max_output_tokens: 400
+    max_output_tokens: 600
     allow_break: true
   product:
     requests_per_minute: 30
@@ -63,6 +63,9 @@ teams:
     burst: 5
     monthly_budget_usd: 2
     models: [smart]
+
+# The page at / lets anyone ask questions on this team's limits. Remove the line to turn it off.
+demo_team: demo
 
 timeouts:
   attempt: 20   # seconds for one provider to answer, or to send its first word
